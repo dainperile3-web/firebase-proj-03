@@ -1,24 +1,19 @@
-
-name: Final Exam Workflow
+name: Deploy Project
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
-  build:
+  deploy:
     runs-on: [self-hosted, finalexam]
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Display Runner Name
-        run: echo "Running on finalexam"
-
-      - name: Check Current Directory
-        run: pwd
-
-      - name: List Files
-        run: ls
+      - name: Deploy public files to VM
+        run: |
+          TARGET="/var/www/html/student03/firebase-proj-03/public"
+          mkdir -p "$TARGET"
+          rsync -av --delete ./public/ "$TARGET/"
