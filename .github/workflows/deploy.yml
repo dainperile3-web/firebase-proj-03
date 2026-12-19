@@ -6,14 +6,19 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: [self-hosted, finalexam]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - name: Deploy public files to VM
         run: |
           TARGET="/var/www/student09/proj-09/public"
-          mkdir -p "$TARGET"
-          rsync -av --delete ./public/ "$TARGET/"
+          sudo mkdir -p "$TARGET"
+          sudo rsync -av --delete ./public/ "$TARGET/"
+          test -f "$TARGET/index.html"
