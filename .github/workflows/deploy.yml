@@ -21,8 +21,13 @@ jobs:
           set -euo pipefail
 
           TARGET="/var/www/student09/proj-09/public"
+          echo "Preparing deployment target: $TARGET"
           command -v rsync >/dev/null || {
             echo "rsync is not installed on this runner"
+            exit 1
+          }
+          command -v timeout >/dev/null || {
+            echo "timeout is not installed on this runner"
             exit 1
           }
 
@@ -31,6 +36,9 @@ jobs:
             exit 1
           }
 
-          sudo -n mkdir -p "$TARGET"
-          sudo -n rsync -av --delete ./public/ "$TARGET/"
-          sudo -n test -s "$TARGET/index.html"
+          echo "Creating deployment target"
+          timeout 30s sudo -n mkdir -p "$TARGET"
+          echo "Syncing public files"
+          timeout 120s sudo -n rsync -av --delete ./public/ "$TARGET/"
+          echo "Verifying deployed index"
+          timeout 30s sudo -n test -s "$TARGET/index.html"
