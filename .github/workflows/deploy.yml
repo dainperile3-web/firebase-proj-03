@@ -8,12 +8,14 @@ on:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, finalexam]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy public files to VM
-        run: |
-          TARGET="/var/www/student09/proj-09/public"
-          mkdir -p "$TARGET"
-          rsync -av --delete ./public/ "$TARGET/"
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: fir-proj-03-a4aed
