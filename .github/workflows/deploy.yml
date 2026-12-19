@@ -56,10 +56,10 @@ jobs:
           }
 
           echo "Creating deployment target"
-          run_bounded 30 mkdir -p -- "$TARGET"
+          run_bounded 30 sudo -n mkdir -p -- "$TARGET"
           echo "Clearing old public files"
-          run_bounded 30 find "$TARGET" -mindepth 1 -delete
+          run_bounded 30 sudo -n find "$TARGET" -mindepth 1 -delete
           echo "Copying public files"
-          run_bounded 120 cp -a ./public/. "$TARGET/"
+          run_bounded 120 sudo -n cp -a ./public/. "$TARGET/"
           echo "Verifying deployed index"
-          run_bounded 30 test -s "$TARGET/index.html"
+          run_bounded 30 sudo -n test -s "$TARGET/index.html"
