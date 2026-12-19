@@ -22,12 +22,31 @@ jobs:
 
           TARGET="/var/www/student09/proj-09/public"
           echo "Preparing deployment target: $TARGET"
-          command -v rsync >/dev/null || {
-            echo "rsync is not installed on this runner"
-            exit 1
+
+          run_bounded() {
+            local seconds="$1"
+            shift
+
+            "$@" &
+            local pid=$!
+            local elapsed=0
+
+            while kill -0 "$pid" 2>/dev/null; do
+              if (( elapsed >= seconds)); then
+                echo "Command timed out after ${seconds}s: $*"
+                kill -KILL "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 124
+              fi
+              sleep 1
+              ((elapsed += 1))
+            done
+
+            wait "$pid"
           }
-          command -v timeout >/dev/null || {
-            echo "timeout is not installed on this runner"
+
+          command -v cp >/dev/null || {
+            echo "cp is not installed on this runner"
             exit 1
           }
 
@@ -37,8 +56,10 @@ jobs:
           }
 
           echo "Creating deployment target"
-          timeout 30s sudo -n mkdir -p "$TARGET"
-          echo "Syncing public files"
-          timeout 120s sudo -n rsync -av --delete ./public/ "$TARGET/"
+          run_bounded 30 sudo -n mkdir -p -- "$TARGET"
+          echo "Clearing old public files"
+          run_bounded 30 sudo -n find "$TARGET" -mindepth 1 -delete
+          echo "Copying public files"
+          run_bounded 120 sudo -n cp -a ./public/. "$TARGET/"
           echo "Verifying deployed index"
-          timeout 30s sudo -n test -s "$TARGET/index.html"
+          run_bounded 30 sudo -n test -s "$TARGET/index.html"
